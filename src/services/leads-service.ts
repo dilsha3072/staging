@@ -50,7 +50,8 @@ export async function addLead(leadData: NewLead) {
             updated_at: serverTimestamp(),
         };
 
-        await addDoc(leadsCol, dataToSave);
+        const docRef = await addDoc(leadsCol, dataToSave);
+        return docRef;
     } catch (error) {
         console.error("Error adding lead:", error);
         throw new Error("Could not add lead to Firestore.");
