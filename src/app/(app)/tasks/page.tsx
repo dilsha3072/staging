@@ -1,7 +1,6 @@
 import { tasks } from '@/lib/data';
 import { TasksTable } from '@/components/tasks/tasks-table';
-import { Button } from '@/components/ui/button';
-import { PlusCircle } from 'lucide-react';
+import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
 
 export default async function TasksPage() {
   const tasksData = tasks;
@@ -10,10 +9,7 @@ export default async function TasksPage() {
     <div className="flex-1 space-y-4">
       <div className="flex items-center justify-between space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Tasks</h1>
-        <Button disabled>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Task
-        </Button>
+        <AddTaskDialog />
       </div>
       <TasksTable tasks={tasksData} />
     </div>
