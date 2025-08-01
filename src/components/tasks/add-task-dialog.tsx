@@ -44,7 +44,7 @@ export function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
     setDueDate('');
     toast({
         title: 'Success',
-        description: 'Task added successfully (statically).',
+        description: 'Task added successfully.',
     });
   }
 

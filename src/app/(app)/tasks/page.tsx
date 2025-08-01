@@ -1,24 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { getTasks } from '@/services/tasks-service';
 import { TasksTable } from '@/components/tasks/tasks-table';
 import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
 import type { Task } from '@/lib/types';
 import { users } from '@/lib/data';
 
-// Note: In a real app, you'd fetch initial data.
-// We are calling getTasks to get the initial static list.
-const initialTasks: Task[] = [];
-getTasks().then(tasks => initialTasks.push(...tasks));
-
-
 export default function TasksPage() {
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>([]);
+
+  useEffect(() => {
+    // Fetch initial tasks when the component mounts
+    getTasks().then(initialTasks => {
+      setTasks(initialTasks);
+    });
+  }, []);
 
   const handleAddTask = (taskData: { title: string; dueDate: string }) => {
     const newTask: Task = {
-      id: `T${Math.floor(Math.random() * 1000)}`,
+      id: `T${Date.now()}`, // Use timestamp for a unique enough key for this static version
       title: taskData.title,
       due_date: new Date(taskData.dueDate),
       status: 'pending',
