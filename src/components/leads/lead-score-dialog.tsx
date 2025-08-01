@@ -6,10 +6,13 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import type { ScoreLeadOutput } from '@/lib/types';
+import { useRouter } from 'next/navigation';
 
 interface LeadScoreDialogProps {
   isOpen: boolean;
@@ -19,6 +22,7 @@ interface LeadScoreDialogProps {
 
 export function LeadScoreDialog({ isOpen, setIsOpen, scoreData }: LeadScoreDialogProps) {
   const scorePercentage = Math.round(scoreData.score * 100);
+  const router = useRouter();
 
   const getBadgeVariant = (score: number) => {
     if (score > 70) return 'success';
@@ -34,8 +38,14 @@ export function LeadScoreDialog({ isOpen, setIsOpen, scoreData }: LeadScoreDialo
 
   const variant = getBadgeVariant(scorePercentage);
 
+  const handleClose = () => {
+    setIsOpen(false);
+    // Force a refresh to show the new lead in the table
+    router.refresh(); 
+  }
+
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>AI Lead Score</DialogTitle>
@@ -58,6 +68,9 @@ export function LeadScoreDialog({ isOpen, setIsOpen, scoreData }: LeadScoreDialo
             </p>
           </div>
         </div>
+        <DialogFooter>
+            <Button onClick={handleClose}>Done</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
