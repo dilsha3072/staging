@@ -2,7 +2,7 @@ import { StatCard } from '@/components/dashboard/stat-card';
 import { RecentActivity } from '@/components/dashboard/recent-activity';
 import { deals, leads } from '@/lib/data';
 import { Users, Handshake, Target, CheckCircle } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SalesPipelineChart } from '@/components/dashboard/sales-pipeline-chart';
 
 export default function DashboardPage() {
   const totalLeads = leads.length;
@@ -20,20 +20,9 @@ export default function DashboardPage() {
         <StatCard title="Closed-Won Deals" value={closedDeals} icon={CheckCircle} />
         <StatCard title="Conversion Rate" value="45.2%" icon={Target} />
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <div className="lg:col-span-4">
-          <RecentActivity />
-        </div>
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Coming Soon</CardTitle>
-          </CardHeader>
-          <CardContent>
-             <div className="flex items-center justify-center h-full text-muted-foreground">
-                More dashboard widgets are on their way!
-             </div>
-          </CardContent>
-        </Card>
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
+        <SalesPipelineChart deals={deals} />
+        <RecentActivity />
       </div>
     </div>
   );

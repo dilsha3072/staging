@@ -56,15 +56,6 @@ export type Activity = {
   timestamp: Date;
 };
 
-export type ScoreLeadInput = {
-  fullName: string;
-  email: string;
-  phone: string;
-  source: string;
-  company: string;
-  notes: string;
-};
-
 export type ScoreLeadOutput = {
   score: number;
   reason: string;

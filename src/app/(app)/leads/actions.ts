@@ -1,8 +1,9 @@
 'use server';
 
 import { scoreLead } from '@/ai/flows/lead-scoring';
-import type { ScoreLeadInput, ScoreLeadOutput } from '@/lib/types';
+import type { ScoreLeadOutput } from '@/lib/types';
 import { z } from 'zod';
+import type { ScoreLeadInput } from '@/ai/flows/lead-scoring';
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
