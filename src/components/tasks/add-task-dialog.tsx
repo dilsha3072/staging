@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
-import { PlusCircle, Loader2 } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -16,48 +15,38 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { addTaskAction } from '@/app/(app)/tasks/actions';
 
-const initialState = {
-  message: '',
-  errors: null,
-  success: false,
-};
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-      Add Task
-    </Button>
-  );
+interface AddTaskDialogProps {
+    onAddTask: (task: {title: string, dueDate: string}) => void;
 }
 
-export function AddTaskDialog() {
-  const [state, action] = useFormState(addTaskAction, initialState);
+export function AddTaskDialog({ onAddTask }: AddTaskDialogProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [dueDate, setDueDate] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (state.message) {
-      if (state.success) {
-        setIsDialogOpen(false);
-        formRef.current?.reset();
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title || !dueDate) {
         toast({
-          title: 'Success',
-          description: state.message,
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Please fill out all fields.',
         });
-      } else if (!state.errors) {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: state.message || 'An unexpected error occurred.',
-        });
-      }
+        return;
     }
-  }, [state, toast]);
+    onAddTask({ title, dueDate });
+    setIsDialogOpen(false);
+    setTitle('');
+    setDueDate('');
+    toast({
+        title: 'Success',
+        description: 'Task added successfully (statically).',
+    });
+  }
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -76,23 +65,21 @@ export function AddTaskDialog() {
         </DialogHeader>
          <form
           ref={formRef}
-          action={action}
+          onSubmit={handleSubmit}
           className="space-y-4"
         >
             <div className="space-y-4 py-4">
                 <div className="grid w-full items-center gap-2">
                     <Label htmlFor="title">Title</Label>
-                    <Input id="title" name="title" required />
-                    {state.errors?.title && <p className="text-xs font-medium text-destructive">{state.errors.title[0]}</p>}
+                    <Input id="title" name="title" required value={title} onChange={e => setTitle(e.target.value)} />
                 </div>
                 <div className="grid w-full items-center gap-2">
                     <Label htmlFor="dueDate">Due Date</Label>
-                    <Input id="dueDate" name="dueDate" type="date" required />
-                    {state.errors?.dueDate && <p className="text-xs font-medium text-destructive">{state.errors.dueDate[0]}</p>}
+                    <Input id="dueDate" name="dueDate" type="date" required value={dueDate} onChange={e => setDueDate(e.target.value)} />
                 </div>
             </div>
             <DialogFooter>
-                <SubmitButton />
+                <Button type="submit">Add Task</Button>
             </DialogFooter>
         </form>
       </DialogContent>
