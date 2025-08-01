@@ -1,9 +1,7 @@
-
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
-import { PlusCircle, Loader2 } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,48 +15,37 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { addLeadAction } from '@/app/(app)/leads/actions';
 
-const initialState = {
-  message: '',
-  errors: null,
-  success: false,
-};
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-      Add Lead
-    </Button>
-  );
+interface AddLeadDialogProps {
+    onAddLead: (lead: {fullName: string, email: string}) => void;
 }
 
-export function AddLeadDialog() {
-  const [state, action] = useFormState(addLeadAction, initialState);
+export function AddLeadDialog({ onAddLead }: AddLeadDialogProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    if (state.message) {
-      if (state.success) {
-        setIsDialogOpen(false);
-        formRef.current?.reset();
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fullName || !email) {
         toast({
-          title: 'Success',
-          description: state.message,
+            variant: 'destructive',
+            title: 'Error',
+            description: 'Please fill out all fields.',
         });
-      } else if (!state.errors) {
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: state.message || 'An unexpected error occurred.',
-        });
-      }
+        return;
     }
-  }, [state, toast]);
+    onAddLead({ fullName, email });
+    setIsDialogOpen(false);
+    setFullName('');
+    setEmail('');
+    toast({
+        title: 'Success',
+        description: 'Lead added successfully.',
+    });
+  }
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -77,23 +64,21 @@ export function AddLeadDialog() {
         </DialogHeader>
          <form
           ref={formRef}
-          action={action}
+          onSubmit={handleSubmit}
           className="space-y-4"
         >
             <div className="space-y-4 py-4">
                 <div className="grid w-full items-center gap-2">
                     <Label htmlFor="fullName">Full Name</Label>
-                    <Input id="fullName" name="fullName" required />
-                    {state.errors?.fullName && <p className="text-xs font-medium text-destructive">{state.errors.fullName[0]}</p>}
+                    <Input id="fullName" name="fullName" required value={fullName} onChange={e => setFullName(e.target.value)} />
                 </div>
                 <div className="grid w-full items-center gap-2">
                     <Label htmlFor="email">Email</Label>
-                    <Input id="email" name="email" type="email" required />
-                    {state.errors?.email && <p className="text-xs font-medium text-destructive">{state.errors.email[0]}</p>}
+                    <Input id="email" name="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} />
                 </div>
             </div>
             <DialogFooter>
-                <SubmitButton />
+                <Button type="submit">Add Lead</Button>
             </DialogFooter>
         </form>
       </DialogContent>

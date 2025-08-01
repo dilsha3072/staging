@@ -17,13 +17,32 @@ import { format } from 'date-fns';
 import { AddLeadDialog } from './add-lead-dialog';
 import { cn } from '@/lib/utils';
 import { Search } from 'lucide-react';
+import { users } from '@/lib/data';
 
 interface LeadsClientProps {
   leads: Lead[];
 }
 
-export function LeadsClient({ leads }: LeadsClientProps) {
+export function LeadsClient({ leads: initialLeads }: LeadsClientProps) {
+  const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [searchTerm, setSearchTerm] = useState('');
+
+  const handleAddLead = (leadData: { fullName: string; email: string }) => {
+    const newLead: Lead = {
+      id: `L${Date.now()}`,
+      full_name: leadData.fullName,
+      email: leadData.email,
+      phone: '',
+      company: 'N/A',
+      source: 'Manual',
+      stage: 'new',
+      assigned_to: users[0], // Placeholder user
+      created_at: new Date(),
+      updated_at: new Date(),
+      notes: '',
+    };
+    setLeads(prevLeads => [newLead, ...prevLeads]);
+  };
 
   const filteredLeads = leads.filter(
     (lead) =>
@@ -56,7 +75,7 @@ export function LeadsClient({ leads }: LeadsClientProps) {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <AddLeadDialog />
+        <AddLeadDialog onAddLead={handleAddLead} />
       </div>
 
       <div className="border rounded-lg">
