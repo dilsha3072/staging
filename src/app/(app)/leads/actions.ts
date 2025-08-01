@@ -41,10 +41,10 @@ export async function scoreLeadAction(
     const newLeadData: NewLead = {
       full_name: leadData.fullName,
       email: leadData.email,
-      phone: leadData.phone,
-      company: leadData.company,
-      source: leadData.source,
-      notes: leadData.notes,
+      phone: leadData.phone || '',
+      company: leadData.company || '',
+      source: leadData.source || '',
+      notes: leadData.notes || '',
       score: scoreResult.score,
       stage: 'new',
       assigned_to: users[1], // Using placeholder user Bob Williams
