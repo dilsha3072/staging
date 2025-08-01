@@ -1,6 +1,8 @@
+
 'use client';
 
 import { useFormState, useFormStatus } from 'react-dom';
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -12,28 +14,44 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { loginAction } from './login/actions';
+import { loginAction, signupAction } from './login/actions';
 import { Loader2 } from 'lucide-react';
-import Link from 'next/link';
 import { BotMessageSquare } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { useEffect } from 'react';
 
 const initialState = {
   message: '',
   errors: null,
 };
 
-function SubmitButton() {
+function SubmitButton({ isLogin }: { isLogin: boolean }) {
   const { pending } = useFormStatus();
   return (
     <Button className="w-full" type="submit" disabled={pending}>
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-      Sign In
+      {isLogin ? 'Sign In' : 'Create Account'}
     </Button>
   );
 }
 
 export default function LoginPage() {
-  const [state, formAction] = useFormState(loginAction, initialState);
+  const [isLogin, setIsLogin] = useState(true);
+  const [loginState, loginFormAction] = useFormState(loginAction, initialState);
+  const [signupState, signupFormAction] = useFormState(signupAction, initialState);
+  const { toast } = useToast();
+
+  const state = isLogin ? loginState : signupState;
+
+  useEffect(() => {
+    if (state.message && !state.errors) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: state.message,
+      });
+    }
+  }, [loginState, signupState, toast]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -42,10 +60,10 @@ export default function LoginPage() {
             <BotMessageSquare className="h-8 w-8 text-primary" />
             <CardTitle className="text-2xl">SalesFlow</CardTitle>
             <CardDescription>
-                Enter your credentials to access your account.
+                {isLogin ? 'Enter your credentials to access your account.' : 'Create a new account to get started.'}
             </CardDescription>
         </CardHeader>
-        <form action={formAction}>
+        <form action={isLogin ? loginFormAction : signupFormAction}>
           <CardContent className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
@@ -65,12 +83,12 @@ export default function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
-            <SubmitButton />
+            <SubmitButton isLogin={isLogin} />
             <div className="text-center text-sm">
-              Don't have an account?{' '}
-              <Link href="#" className="underline">
-                Sign up
-              </Link>
+              {isLogin ? "Don't have an account?" : "Already have an account?"}{' '}
+              <Button variant="link" type="button" onClick={() => setIsLogin(!isLogin)} className="p-0 h-auto">
+                {isLogin ? 'Sign up' : 'Sign in'}
+              </Button>
             </div>
           </CardFooter>
         </form>
