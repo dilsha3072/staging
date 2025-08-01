@@ -1,7 +1,7 @@
 'use server';
 
 import { scoreLead } from '@/ai/flows/lead-scoring';
-import type { ScoreLeadOutput } from '@/lib/types';
+import type { NewLead, ScoreLeadOutput } from '@/lib/types';
 import { z } from 'zod';
 import type { ScoreLeadInput } from '@/ai/flows/lead-scoring';
 import { users } from '@/lib/data';
@@ -36,7 +36,7 @@ export async function scoreLeadAction(
   try {
     const result = await scoreLead(leadData);
     
-    await addLead({
+    const newLeadData: NewLead = {
       full_name: leadData.fullName,
       email: leadData.email,
       phone: leadData.phone,
@@ -44,9 +44,11 @@ export async function scoreLeadAction(
       source: leadData.source,
       notes: leadData.notes,
       score: result.score,
-      stage: 'new' as const,
+      stage: 'new',
       assigned_to: users[1], // Placeholder until we have auth
-    });
+    };
+
+    await addLead(newLeadData);
     
     revalidatePath('/leads');
 
