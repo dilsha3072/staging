@@ -1,13 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import type { Lead, User } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import { LeadsTable } from '@/components/leads/leads-table';
 import { AddLeadDialog } from '@/components/leads/add-lead-dialog';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
 
 interface LeadsClientProps {
   initialLeads: Lead[];
@@ -17,7 +14,6 @@ interface LeadsClientProps {
 export function LeadsClient({ initialLeads, salesReps }: LeadsClientProps) {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [searchTerm, setSearchTerm] = useState('');
-  const router = useRouter();
 
   const handleAddLead = (newLeadData: Omit<Lead, 'id' | 'created_at' | 'updated_at' | 'stage'>) => {
     const newLead: Lead = {
@@ -49,10 +45,6 @@ export function LeadsClient({ initialLeads, salesReps }: LeadsClientProps) {
             A list of all potential customers.
           </p>
         </div>
-        <Button variant="outline" onClick={() => router.back()}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
         <AddLeadDialog salesReps={salesReps} onAddLead={handleAddLead} />
       </div>
       <div className="flex items-center">
