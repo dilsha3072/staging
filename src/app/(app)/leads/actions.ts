@@ -1,9 +1,7 @@
 'use server';
 
-import { scoreLead } from '@/ai/flows/lead-scoring';
-import type { NewLead, ScoreLeadOutput } from '@/lib/types';
+import type { NewLead } from '@/lib/types';
 import { z } from 'zod';
-import type { ScoreLeadInput } from '@/ai/flows/lead-scoring';
 import { users } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { addLead } from '@/services/leads-service';
@@ -13,39 +11,30 @@ const formSchema = z.object({
   email: z.string().email("Invalid email address."),
 });
 
-export async function scoreLeadAction(
+export async function addLeadAction(
   prevState: any,
   formData: FormData,
-): Promise<{ message: string; data: ScoreLeadOutput | null; errors: any | null }> {
+): Promise<{ message: string; errors: any | null; success: boolean }> {
   const validatedFields = formSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!validatedFields.success) {
     return {
       message: 'Failed to validate lead data.',
-      data: null,
       errors: validatedFields.error.flatten().fieldErrors,
+      success: false,
     };
   }
 
-  const leadData: ScoreLeadInput = {
-    ...validatedFields.data,
-    phone: '',
-    company: '',
-    source: '',
-    notes: '',
-  };
+  const leadData = validatedFields.data;
 
   try {
-    const scoreResult = await scoreLead(leadData);
-
     const newLeadData: NewLead = {
       full_name: leadData.fullName,
       email: leadData.email,
-      phone: leadData.phone || '',
-      company: leadData.company || '',
-      source: leadData.source || '',
-      notes: leadData.notes || '',
-      score: scoreResult.score,
+      phone: '',
+      company: '',
+      source: '',
+      notes: '',
       stage: 'new',
       assigned_to: users[1], // Using placeholder user Bob Williams
     };
@@ -54,9 +43,9 @@ export async function scoreLeadAction(
     
     revalidatePath('/leads');
 
-    return { message: 'Lead scored and added successfully.', data: scoreResult, errors: null };
+    return { message: 'Lead added successfully.', errors: null, success: true };
   } catch (error) {
-    console.error('Error in scoreLeadAction:', error);
-    return { message: 'An unexpected error occurred while saving the lead.', data: null, errors: null };
+    console.error('Error in addLeadAction:', error);
+    return { message: 'An unexpected error occurred while saving the lead.', errors: null, success: false };
   }
 }

@@ -17,15 +17,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { scoreLeadAction } from '@/app/(app)/leads/actions';
-import type { ScoreLeadOutput } from '@/lib/types';
-import { LeadScoreDialog } from './lead-score-dialog';
+import { addLeadAction } from '@/app/(app)/leads/actions';
 import { ScrollArea } from '../ui/scroll-area';
 
 const initialState = {
   message: '',
-  data: null,
   errors: null,
+  success: false,
 };
 
 function SubmitButton() {
@@ -33,32 +31,27 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending}>
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-      Score Lead
+      Add Lead
     </Button>
   );
 }
 
 export function AddLeadDialog() {
-  const [state, action] = useFormState(scoreLeadAction, initialState);
+  const [state, action] = useFormState(addLeadAction, initialState);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isScoreDialogOpen, setIsScoreDialogOpen] = useState(false);
-  const [scoreData, setScoreData] = useState<ScoreLeadOutput | null>(null);
-
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
   useEffect(() => {
     if (state.message) {
-      if (state.data) {
-        // Success
-        setIsDialogOpen(false); // Close the add lead form
-        setScoreData(state.data); // Set the score data
-        setIsScoreDialogOpen(true); // Open the score dialog
-        formRef.current?.reset(); // Reset the form
-      } else if (state.errors) {
-        // Validation errors - handled inline
-      } else {
-        // Other errors
+      if (state.success) {
+        setIsDialogOpen(false);
+        formRef.current?.reset();
+        toast({
+          title: 'Success',
+          description: state.message,
+        });
+      } else if (!state.errors) {
         toast({
           variant: 'destructive',
           title: 'Error',
@@ -69,53 +62,42 @@ export function AddLeadDialog() {
   }, [state, toast]);
 
   return (
-    <>
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogTrigger asChild>
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Add Lead
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Add & Score Lead</DialogTitle>
-            <DialogDescription>
-              Enter the lead's details to get an AI-powered conversion score.
-            </DialogDescription>
-          </DialogHeader>
-           <form
-            ref={formRef}
-            action={action}
-            className="space-y-4"
-          >
-              <ScrollArea className="pr-6 -mr-6 h-auto">
-                  <div className="space-y-4 py-4">
-                      <div className="grid w-full items-center gap-2">
-                          <Label htmlFor="fullName">Full Name</Label>
-                          <Input id="fullName" name="fullName" required />
-                          {state.errors?.fullName && <p className="text-xs font-medium text-destructive">{state.errors.fullName[0]}</p>}
-                      </div>
-                      <div className="grid w-full items-center gap-2">
-                          <Label htmlFor="email">Email</Label>
-                          <Input id="email" name="email" type="email" required />
-                          {state.errors?.email && <p className="text-xs font-medium text-destructive">{state.errors.email[0]}</p>}
-                      </div>
-                  </div>
-              </ScrollArea>
-              <DialogFooter>
-                  <SubmitButton />
-              </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-      {scoreData && (
-         <LeadScoreDialog
-            isOpen={isScoreDialogOpen}
-            setIsOpen={setIsScoreDialogOpen}
-            scoreData={scoreData}
-        />
-      )}
-    </>
+    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <DialogTrigger asChild>
+        <Button>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Add Lead
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Add a New Lead</DialogTitle>
+          <DialogDescription>
+            Enter the lead's details below.
+          </DialogDescription>
+        </DialogHeader>
+         <form
+          ref={formRef}
+          action={action}
+          className="space-y-4"
+        >
+            <div className="space-y-4 py-4">
+                <div className="grid w-full items-center gap-2">
+                    <Label htmlFor="fullName">Full Name</Label>
+                    <Input id="fullName" name="fullName" required />
+                    {state.errors?.fullName && <p className="text-xs font-medium text-destructive">{state.errors.fullName[0]}</p>}
+                </div>
+                <div className="grid w-full items-center gap-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" name="email" type="email" required />
+                    {state.errors?.email && <p className="text-xs font-medium text-destructive">{state.errors.email[0]}</p>}
+                </div>
+            </div>
+            <DialogFooter>
+                <SubmitButton />
+            </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

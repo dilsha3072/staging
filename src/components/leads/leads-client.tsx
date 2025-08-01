@@ -66,7 +66,6 @@ export function LeadsClient({ leads }: LeadsClientProps) {
               <TableHead>Lead</TableHead>
               <TableHead>Company</TableHead>
               <TableHead>Stage</TableHead>
-              <TableHead className="w-[50px]">Score</TableHead>
               <TableHead>Assigned To</TableHead>
               <TableHead>Date Added</TableHead>
             </TableRow>
@@ -83,13 +82,6 @@ export function LeadsClient({ leads }: LeadsClientProps) {
                   <Badge variant="outline" className={cn("capitalize", getStageBadgeClass(lead.stage))}>
                     {lead.stage}
                   </Badge>
-                </TableCell>
-                <TableCell className="text-center">
-                  {lead.score ? (
-                    <Badge variant={lead.score > 0.7 ? 'default' : 'secondary'} className="bg-accent text-accent-foreground">{Math.round(lead.score*100)}</Badge>
-                  ) : (
-                    <span className="text-muted-foreground">-</span>
-                  )}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
