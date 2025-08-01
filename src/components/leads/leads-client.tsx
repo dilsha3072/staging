@@ -43,18 +43,16 @@ export function LeadsClient({ initialLeads, salesReps }: LeadsClientProps) {
   return (
     <div className="flex-1 space-y-4">
       <div className="flex items-center justify-between space-y-2">
-        <div className="flex items-center gap-4">
-           <Button variant="outline" size="icon" onClick={() => router.back()}>
-            <ArrowLeft className="h-4 w-4" />
-            <span className="sr-only">Back</span>
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Leads</h1>
-            <p className="text-muted-foreground">
-              A list of all potential customers.
-            </p>
-          </div>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Leads</h1>
+          <p className="text-muted-foreground">
+            A list of all potential customers.
+          </p>
         </div>
+        <Button variant="outline" onClick={() => router.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back
+        </Button>
         <AddLeadDialog salesReps={salesReps} onAddLead={handleAddLead} />
       </div>
       <div className="flex items-center">
