@@ -34,8 +34,10 @@ export async function scoreLeadAction(
   const leadData: ScoreLeadInput = validatedFields.data;
 
   try {
-    const result = await scoreLead(leadData);
-    
+    const scoreResult = await scoreLead(leadData);
+
+    // Create a new lead object with a placeholder user.
+    // In a real app, this would come from the authenticated user session.
     const newLeadData: NewLead = {
       full_name: leadData.fullName,
       email: leadData.email,
@@ -43,18 +45,18 @@ export async function scoreLeadAction(
       company: leadData.company,
       source: leadData.source,
       notes: leadData.notes,
-      score: result.score,
+      score: scoreResult.score,
       stage: 'new',
-      assigned_to: users[1], // Placeholder until we have auth
+      assigned_to: users[1], // Using placeholder user Bob Williams
     };
-
+    
     await addLead(newLeadData);
     
     revalidatePath('/leads');
 
-    return { message: 'Lead scored and added successfully.', data: result, errors: null };
+    return { message: 'Lead scored and added successfully.', data: scoreResult, errors: null };
   } catch (error) {
-    console.error('Error scoring lead:', error);
-    return { message: 'An unexpected error occurred.', data: null, errors: null };
+    console.error('Error in scoreLeadAction:', error);
+    return { message: 'An unexpected error occurred while saving the lead.', data: null, errors: null };
   }
 }

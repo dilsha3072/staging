@@ -29,7 +29,7 @@ export async function getLeads(): Promise<Lead[]> {
         score: data.score,
       } as Lead;
     });
-    return leadList;
+    return leadList.sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
   } catch (error) {
     console.error("Error fetching leads:", error);
     return [];
@@ -39,15 +39,21 @@ export async function getLeads(): Promise<Lead[]> {
 export async function addLead(leadData: NewLead) {
     try {
         const leadsCol = collection(db, 'leads');
+        
+        // Destructure to separate user object from the rest of the data
         const { assigned_to, ...restOfLeadData } = leadData;
-        await addDoc(leadsCol, {
+
+        // Prepare data for Firestore, storing only the UID for the user
+        const dataToSave = {
             ...restOfLeadData,
             assigned_to_uid: assigned_to.uid,
             created_at: serverTimestamp(),
             updated_at: serverTimestamp(),
-        });
+        };
+
+        await addDoc(leadsCol, dataToSave);
     } catch (error) {
         console.error("Error adding lead:", error);
-        throw new Error("Could not add lead.");
+        throw new Error("Could not add lead to Firestore.");
     }
 }
