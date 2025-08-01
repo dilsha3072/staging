@@ -26,7 +26,7 @@ export type Deal = {
   id: string;
   title: string;
   amount: number;
-  lead: Lead;
+  lead: Omit<Lead, 'id'>;
   stage: 'New' | 'Demo' | 'Proposal' | 'Won' | 'Lost';
   assigned_to: User;
   created_at: Date;

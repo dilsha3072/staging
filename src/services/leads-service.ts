@@ -1,0 +1,52 @@
+import { db } from '@/lib/firebase';
+import { collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
+import type { Lead } from '@/lib/types';
+import { users } from '@/lib/data'; // For mock user relations
+
+// This is a placeholder for a more robust user fetching mechanism
+const findUserByUid = (uid: string) => users.find(u => u.uid === uid);
+
+export async function getLeads(): Promise<Lead[]> {
+  try {
+    const leadsCol = collection(db, 'leads');
+    const leadSnapshot = await getDocs(leadsCol);
+    const leadList = leadSnapshot.docs.map(doc => {
+      const data = doc.data();
+      const assignedToData = findUserByUid(data.assigned_to_uid) || users[0];
+      
+      return {
+        id: doc.id,
+        full_name: data.full_name,
+        email: data.email,
+        phone: data.phone,
+        source: data.source,
+        stage: data.stage,
+        company: data.company,
+        assigned_to: assignedToData,
+        created_at: data.created_at.toDate(),
+        updated_at: data.updated_at.toDate(),
+        notes: data.notes,
+        score: data.score,
+      } as Lead;
+    });
+    return leadList;
+  } catch (error) {
+    console.error("Error fetching leads:", error);
+    return [];
+  }
+}
+
+export async function addLead(leadData: Omit<Lead, 'id'>) {
+    try {
+        const leadsCol = collection(db, 'leads');
+        await addDoc(leadsCol, {
+            ...leadData,
+            assigned_to_uid: leadData.assigned_to.uid, // Store UID for relation
+            created_at: serverTimestamp(),
+            updated_at: serverTimestamp(),
+        });
+    } catch (error) {
+        console.error("Error adding lead:", error);
+        throw new Error("Could not add lead.");
+    }
+}

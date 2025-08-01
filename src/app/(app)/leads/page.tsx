@@ -1,9 +1,8 @@
-import { leads } from '@/lib/data';
 import { LeadsClient } from '@/components/leads/leads-client';
+import { getLeads } from '@/services/leads-service';
 
 export default async function LeadsPage() {
-  // In a real app, you'd fetch this data from Firestore
-  const leadsData = leads;
+  const leadsData = await getLeads();
 
   return (
     <div className="flex-1 space-y-4">

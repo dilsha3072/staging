@@ -1,8 +1,9 @@
 import { KanbanBoard } from '@/components/deals/kanban-board';
-import { deals } from '@/lib/data';
+import { getDeals } from '@/services/deals-service';
+
 
 export default async function DealsPage() {
-  const dealsData = deals;
+  const dealsData = await getDeals();
   return (
     <div className="flex-1 flex flex-col h-full">
       <div className="space-y-2">

@@ -1,10 +1,14 @@
 import { StatCard } from '@/components/dashboard/stat-card';
 import { RecentActivity } from '@/components/dashboard/recent-activity';
-import { deals, leads } from '@/lib/data';
 import { Users, Handshake, Target, CheckCircle } from 'lucide-react';
 import { SalesPipelineChart } from '@/components/dashboard/sales-pipeline-chart';
+import { getLeads } from '@/services/leads-service';
+import { getDeals } from '@/services/deals-service';
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const leads = await getLeads();
+  const deals = await getDeals();
+
   const totalLeads = leads.length;
   const dealsInProgress = deals.filter(d => d.stage !== 'Won' && d.stage !== 'Lost').length;
   const closedDeals = deals.filter(d => d.stage === 'Won').length;
