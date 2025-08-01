@@ -1,9 +1,16 @@
+
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 import type { Task } from '@/lib/types';
-import { users } from '@/lib/data'; // For mock user relations
+import { users, tasks as staticTasks } from '@/lib/data'; // For mock user relations
 
 type NewTask = Omit<Task, 'id' | 'created_at'>;
+
+export async function getTasks(): Promise<Task[]> {
+    // For now, we return static tasks. 
+    // This will be replaced with a Firestore call in the future.
+    return staticTasks;
+}
 
 export async function addTask(taskData: NewTask) {
     try {

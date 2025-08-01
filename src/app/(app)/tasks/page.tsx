@@ -1,9 +1,10 @@
-import { tasks } from '@/lib/data';
+
+import { getTasks } from '@/services/tasks-service';
 import { TasksTable } from '@/components/tasks/tasks-table';
 import { AddTaskDialog } from '@/components/tasks/add-task-dialog';
 
 export default async function TasksPage() {
-  const tasksData = tasks;
+  const tasksData = await getTasks();
 
   return (
     <div className="flex-1 space-y-4">
