@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Handshake, LayoutDashboard, ListTodo, BotMessageSquare } from 'lucide-react';
+import { Handshake, LayoutDashboard, ListTodo, BotMessageSquare, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/leads', label: 'Leads', icon: Users },
   { href: '/deals', label: 'Deals', icon: Handshake },
   { href: '/tasks', label: 'Tasks', icon: ListTodo },
 ];
