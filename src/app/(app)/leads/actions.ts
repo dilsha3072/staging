@@ -11,10 +11,6 @@ import { addLead } from '@/services/leads-service';
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
   email: z.string().email("Invalid email address."),
-  phone: z.string().min(10, "Phone number seems too short."),
-  company: z.string().min(2, "Company name is required."),
-  source: z.string().min(2, "Source is required."),
-  notes: z.string(),
 });
 
 export async function scoreLeadAction(
@@ -31,13 +27,17 @@ export async function scoreLeadAction(
     };
   }
 
-  const leadData: ScoreLeadInput = validatedFields.data;
+  const leadData: ScoreLeadInput = {
+    ...validatedFields.data,
+    phone: '',
+    company: '',
+    source: '',
+    notes: '',
+  };
 
   try {
     const scoreResult = await scoreLead(leadData);
 
-    // Create a new lead object with a placeholder user.
-    // In a real app, this would come from the authenticated user session.
     const newLeadData: NewLead = {
       full_name: leadData.fullName,
       email: leadData.email,

@@ -13,10 +13,10 @@ import {z} from 'genkit';
 const ScoreLeadInputSchema = z.object({
   fullName: z.string().describe('The full name of the lead.'),
   email: z.string().email().describe('The email address of the lead.'),
-  phone: z.string().describe('The phone number of the lead.'),
-  source: z.string().describe('The source of the lead (e.g., web, referral, etc.).'),
-  company: z.string().describe('The company the lead belongs to.'),
-  notes: z.string().describe('Any notes about the lead.'),
+  phone: z.string().optional().describe('The phone number of the lead.'),
+  source: z.string().optional().describe('The source of the lead (e.g., web, referral, etc.).'),
+  company: z.string().optional().describe('The company the lead belongs to.'),
+  notes: z.string().optional().describe('Any notes about the lead.'),
 });
 export type ScoreLeadInput = z.infer<typeof ScoreLeadInputSchema>;
 
@@ -45,10 +45,10 @@ const prompt = ai.definePrompt({
   Lead Information:
   Name: {{{fullName}}}
   Email: {{{email}}}
-  Phone: {{{phone}}}
-  Source: {{{source}}}
-  Company: {{{company}}}
-  Notes: {{{notes}}}
+  {{#if phone}}Phone: {{{phone}}}{{/if}}
+  {{#if source}}Source: {{{source}}}{{/if}}
+  {{#if company}}Company: {{{company}}}{{/if}}
+  {{#if notes}}Notes: {{{notes}}}{{/if}}
 
   Output:
   Score: <score>

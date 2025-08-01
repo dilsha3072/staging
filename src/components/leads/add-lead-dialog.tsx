@@ -16,7 +16,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { scoreLeadAction } from '@/app/(app)/leads/actions';
 import type { ScoreLeadOutput } from '@/lib/types';
@@ -90,7 +89,7 @@ export function AddLeadDialog() {
             action={action}
             className="space-y-4"
           >
-              <ScrollArea className="pr-6 -mr-6 h-[50vh] max-h-96">
+              <ScrollArea className="pr-6 -mr-6 h-auto">
                   <div className="space-y-4 py-4">
                       <div className="grid w-full items-center gap-2">
                           <Label htmlFor="fullName">Full Name</Label>
@@ -101,26 +100,6 @@ export function AddLeadDialog() {
                           <Label htmlFor="email">Email</Label>
                           <Input id="email" name="email" type="email" required />
                           {state.errors?.email && <p className="text-xs font-medium text-destructive">{state.errors.email[0]}</p>}
-                      </div>
-                      <div className="grid w-full items-center gap-2">
-                          <Label htmlFor="phone">Phone</Label>
-                          <Input id="phone" name="phone" required />
-                          {state.errors?.phone && <p className="text-xs font-medium text-destructive">{state.errors.phone[0]}</p>}
-                      </div>
-                      <div className="grid w-full items-center gap-2">
-                          <Label htmlFor="company">Company</Label>
-                          <Input id="company" name="company" required />
-                          {state.errors?.company && <p className="text-xs font-medium text-destructive">{state.errors.company[0]}</p>}
-                      </div>
-                      <div className="grid w-full items-center gap-2">
-                          <Label htmlFor="source">Source</Label>
-                          <Input id="source" name="source" required />
-                          {state.errors?.source && <p className="text-xs font-medium text-destructive">{state.errors.source[0]}</p>}
-                      </div>
-                      <div className="grid w-full items-center gap-2">
-                          <Label htmlFor="notes">Notes</Label>
-                          <Textarea id="notes" name="notes" />
-                          {state.errors?.notes && <p className="text-xs font-medium text-destructive">{state.errors.notes[0]}</p>}
                       </div>
                   </div>
               </ScrollArea>
