@@ -10,18 +10,20 @@ export default function DashboardPage() {
   const closedDeals = deals.filter(d => d.stage === 'Won').length;
 
   return (
-    <div className="flex-1 space-y-4">
-      <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+    <div className="flex flex-1 flex-col gap-4 md:gap-8">
+       <div className="flex items-center">
+        <h1 className="text-lg font-semibold md:text-2xl">Dashboard</h1>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
         <StatCard title="Total Leads" value={totalLeads} icon={Users} />
         <StatCard title="Deals in Progress" value={dealsInProgress} icon={Handshake} />
         <StatCard title="Closed-Won Deals" value={closedDeals} icon={CheckCircle} />
         <StatCard title="Conversion Rate" value="45.2%" icon={Target} />
       </div>
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-        <SalesPipelineChart deals={deals} />
+      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="xl:col-span-2">
+            <SalesPipelineChart deals={deals} />
+        </div>
         <RecentActivity />
       </div>
     </div>
