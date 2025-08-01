@@ -25,5 +25,5 @@ export async function loginAction(prevState: any, formData: FormData) {
   // Here you would typically handle authentication with a service like Firebase Auth.
   // For this example, we'll simulate a successful login.
   
-  redirect('/');
+  redirect('/dashboard');
 }

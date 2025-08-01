@@ -12,9 +12,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { loginAction } from './actions';
+import { loginAction } from './login/actions';
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { BotMessageSquare } from 'lucide-react';
 
 const initialState = {
   message: '',
@@ -37,11 +38,12 @@ export default function LoginPage() {
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account.
-          </CardDescription>
+        <CardHeader className="items-center">
+            <BotMessageSquare className="h-8 w-8 text-primary" />
+            <CardTitle className="text-2xl">SalesFlow</CardTitle>
+            <CardDescription>
+                Enter your credentials to access your account.
+            </CardDescription>
         </CardHeader>
         <form action={formAction}>
           <CardContent className="grid gap-4">

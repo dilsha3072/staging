@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/leads', label: 'Leads', icon: Users },
   { href: '/deals', label: 'Deals', icon: Handshake },
   { href: '/tasks', label: 'Tasks', icon: ListTodo },
@@ -19,7 +19,7 @@ export function Sidebar() {
   return (
     <aside className="hidden md:flex flex-col w-64 bg-card border-r fixed h-full">
       <div className="flex items-center h-16 border-b px-6">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
+        <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
           <BotMessageSquare className="h-6 w-6 text-primary" />
           <span className="">SalesFlow</span>
         </Link>

@@ -2,6 +2,7 @@ import { StatCard } from '@/components/dashboard/stat-card';
 import { RecentActivity } from '@/components/dashboard/recent-activity';
 import { deals, leads } from '@/lib/data';
 import { Users, Handshake, Target, CheckCircle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function DashboardPage() {
   const totalLeads = leads.length;
@@ -37,13 +38,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-// Dummy card for layout
-const Card = ({ className, children }: { className?: string, children: React.ReactNode }) => (
-    <div className={`bg-card rounded-lg border shadow-sm ${className}`}>
-        {children}
-    </div>
-)
-const CardHeader = ({ children }: { children: React.ReactNode }) => <div className="p-6 border-b">{children}</div>
-const CardTitle = ({ children }: { children: React.ReactNode }) => <h3 className="font-semibold tracking-tight text-lg">{children}</h3>
-const CardContent = ({ children }: { children: React.ReactNode }) => <div className="p-6">{children}</div>
