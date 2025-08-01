@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 import { PlusCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -38,25 +39,87 @@ function SubmitButton() {
   );
 }
 
+function AddLeadForm({
+  formAction,
+  onFormSubmission,
+}: {
+  formAction: any;
+  onFormSubmission: (data: any) => void;
+}) {
+  const [state, action] = useFormState(scoreLeadAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state.message) {
+      onFormSubmission(state);
+    }
+  }, [state, onFormSubmission]);
+
+  return (
+    <form
+      ref={formRef}
+      action={action}
+      className="space-y-4 py-4"
+    >
+        <ScrollArea className="pr-6 -mr-6 h-96">
+            <div className="space-y-4">
+                <div className="grid w-full items-center gap-2">
+                    <Label htmlFor="fullName">Full Name</Label>
+                    <Input id="fullName" name="fullName" required />
+                </div>
+                <div className="grid w-full items-center gap-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" name="email" type="email" required />
+                </div>
+                <div className="grid w-full items-center gap-2">
+                    <Label htmlFor="phone">Phone</Label>
+                    <Input id="phone" name="phone" required />
+                </div>
+                <div className="grid w-full items-center gap-2">
+                    <Label htmlFor="company">Company</Label>
+                    <Input id="company" name="company" required />
+                </div>
+                <div className="grid w-full items-center gap-2">
+                    <Label htmlFor="source">Source</Label>
+                    <Input id="source" name="source" required />
+                </div>
+                <div className="grid w-full items-center gap-2">
+                    <Label htmlFor="notes">Notes</Label>
+                    <Textarea id="notes" name="notes" />
+                </div>
+            </div>
+        </ScrollArea>
+        <DialogFooter>
+            <SubmitButton />
+        </DialogFooter>
+    </form>
+  );
+}
+
+
 export function AddLeadDialog() {
-  const [state, formAction] = useFormState(scoreLeadAction, initialState);
+  const [formState, setFormState] = useState(initialState);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isScoreDialogOpen, setIsScoreDialogOpen] = useState(false);
   const { toast } = useToast();
 
+  const handleFormSubmission = (state: any) => {
+    setFormState(state);
+  };
+  
   useEffect(() => {
-    if (state.message && !state.data) {
+    if (formState.message && !formState.data) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: state.message,
+        description: formState.message,
       });
     }
-    if (state.data) {
+    if (formState.data) {
       setIsDialogOpen(false);
       setIsScoreDialogOpen(true);
     }
-  }, [state, toast]);
+  }, [formState, toast]);
 
   return (
     <>
@@ -67,51 +130,21 @@ export function AddLeadDialog() {
             Add Lead
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-lg max-h-[90vh]">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Add & Score Lead</DialogTitle>
             <DialogDescription>
               Enter the lead's details to get an AI-powered conversion score.
             </DialogDescription>
           </DialogHeader>
-          <ScrollArea className="pr-6 -mr-6">
-            <form action={formAction} className="space-y-4 py-4">
-              <div className="grid w-full items-center gap-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input id="fullName" name="fullName" required />
-              </div>
-              <div className="grid w-full items-center gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" required />
-              </div>
-              <div className="grid w-full items-center gap-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" name="phone" required />
-              </div>
-              <div className="grid w-full items-center gap-2">
-                <Label htmlFor="company">Company</Label>
-                <Input id="company" name="company" required />
-              </div>
-              <div className="grid w-full items-center gap-2">
-                <Label htmlFor="source">Source</Label>
-                <Input id="source" name="source" required />
-              </div>
-              <div className="grid w-full items-center gap-2">
-                <Label htmlFor="notes">Notes</Label>
-                <Textarea id="notes" name="notes" />
-              </div>
-              <DialogFooter>
-                <SubmitButton />
-              </DialogFooter>
-            </form>
-          </ScrollArea>
+          <AddLeadForm formAction={scoreLeadAction} onFormSubmission={handleFormSubmission} />
         </DialogContent>
       </Dialog>
-      {state.data && (
+      {formState.data && (
          <LeadScoreDialog
             isOpen={isScoreDialogOpen}
             setIsOpen={setIsScoreDialogOpen}
-            scoreData={state.data as ScoreLeadOutput}
+            scoreData={formState.data as ScoreLeadOutput}
         />
       )}
     </>
