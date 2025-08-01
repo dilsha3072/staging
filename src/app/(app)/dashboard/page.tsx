@@ -1,15 +1,12 @@
 import { StatCard } from '@/components/dashboard/stat-card';
 import { RecentActivity } from '@/components/dashboard/recent-activity';
-import { Users, Handshake, Target, CheckCircle } from 'lucide-react';
+import { Handshake, Target, CheckCircle } from 'lucide-react';
 import { SalesPipelineChart } from '@/components/dashboard/sales-pipeline-chart';
-import { getLeads } from '@/services/leads-service';
 import { getDeals } from '@/services/deals-service';
 
 export default async function DashboardPage() {
-  const leads = await getLeads();
   const deals = await getDeals();
 
-  const totalLeads = leads.length;
   const dealsInProgress = deals.filter(d => d.stage !== 'Won' && d.stage !== 'Lost').length;
   const closedDeals = deals.filter(d => d.stage === 'Won').length;
 
@@ -18,8 +15,7 @@ export default async function DashboardPage() {
        <div className="flex items-center">
         <h1 className="text-lg font-semibold md:text-2xl">Dashboard</h1>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
-        <StatCard title="Total Leads" value={totalLeads} icon={Users} />
+      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
         <StatCard title="Deals in Progress" value={dealsInProgress} icon={Handshake} />
         <StatCard title="Closed-Won Deals" value={closedDeals} icon={CheckCircle} />
         <StatCard title="Conversion Rate" value="45.2%" icon={Target} />

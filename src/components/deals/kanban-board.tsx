@@ -29,7 +29,7 @@ function DealCard({ deal }: { deal: Deal }) {
           ${deal.amount.toLocaleString()}
         </p>
         <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>{deal.lead.company}</span>
+          <span>{deal.lead_company}</span>
           <div className="flex items-center gap-2">
             <Avatar className="h-6 w-6">
               <AvatarImage src={deal.assigned_to.avatarUrl} alt={deal.assigned_to.name} />
