@@ -39,13 +39,12 @@ function SubmitButton() {
   );
 }
 
-function AddLeadForm({
-  setIsOpen,
-}: {
-  setIsOpen: (isOpen: boolean) => void;
-  onFormSubmission: (data: any) => void;
-}) {
+export function AddLeadDialog() {
   const [state, action] = useFormState(scoreLeadAction, initialState);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isScoreDialogOpen, setIsScoreDialogOpen] = useState(false);
+  const [scoreData, setScoreData] = useState<ScoreLeadOutput | null>(null);
+
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
 
@@ -53,10 +52,14 @@ function AddLeadForm({
     if (state.message) {
       if (state.data) {
         // Success
-        setIsOpen(false);
-        // The parent component will handle showing the score dialog.
+        setIsDialogOpen(false); // Close the add lead form
+        setScoreData(state.data); // Set the score data
+        setIsScoreDialogOpen(true); // Open the score dialog
+        formRef.current?.reset(); // Reset the form
+      } else if (state.errors) {
+        // Validation errors - handled inline
       } else {
-        // Error
+        // Other errors
         toast({
           variant: 'destructive',
           title: 'Error',
@@ -64,107 +67,7 @@ function AddLeadForm({
         });
       }
     }
-  }, [state, setIsOpen, toast]);
-
-  return (
-    <form
-      ref={formRef}
-      action={(formData) => {
-        action(formData);
-      }}
-      className="space-y-4"
-    >
-        <ScrollArea className="pr-6 -mr-6 h-96">
-            <div className="space-y-4 py-4">
-                <div className="grid w-full items-center gap-2">
-                    <Label htmlFor="fullName">Full Name</Label>
-                    <Input id="fullName" name="fullName" required />
-                    {state.errors?.fullName && <p className="text-xs font-medium text-destructive">{state.errors.fullName}</p>}
-                </div>
-                <div className="grid w-full items-center gap-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" name="email" type="email" required />
-                    {state.errors?.email && <p className="text-xs font-medium text-destructive">{state.errors.email}</p>}
-                </div>
-                <div className="grid w-full items-center gap-2">
-                    <Label htmlFor="phone">Phone</Label>
-                    <Input id="phone" name="phone" required />
-                    {state.errors?.phone && <p className="text-xs font-medium text-destructive">{state.errors.phone}</p>}
-                </div>
-                <div className="grid w-full items-center gap-2">
-                    <Label htmlFor="company">Company</Label>
-                    <Input id="company" name="company" required />
-                    {state.errors?.company && <p className="text-xs font-medium text-destructive">{state.errors.company}</p>}
-                </div>
-                <div className="grid w-full items-center gap-2">
-                    <Label htmlFor="source">Source</Label>
-                    <Input id="source" name="source" required />
-                    {state.errors?.source && <p className="text-xs font-medium text-destructive">{state.errors.source}</p>}
-                </div>
-                <div className="grid w-full items-center gap-2">
-                    <Label htmlFor="notes">Notes</Label>
-                    <Textarea id="notes" name="notes" />
-                     {state.errors?.notes && <p className="text-xs font-medium text-destructive">{state.errors.notes}</p>}
-                </div>
-            </div>
-        </ScrollArea>
-        <DialogFooter>
-            <SubmitButton />
-        </DialogFooter>
-    </form>
-  );
-}
-
-
-export function AddLeadDialog() {
-  const [formState, setFormState] = useState(initialState);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [isScoreDialogOpen, setIsScoreDialogOpen] = useState(false);
-  const { toast } = useToast();
-  const formRef = useRef<HTMLFormElement>(null);
-
-
-  const handleFormSubmission = (state: any) => {
-    if (state.data) {
-      setFormState(state);
-      setIsDialogOpen(false);
-      setIsScoreDialogOpen(true);
-    } else if (state.message) {
-      toast({
-        variant: 'destructive',
-        title: 'Error creating lead',
-        description: state.message,
-      });
-    }
-  };
-  
-  // This effect will now correctly trigger when the form submission in the child completes.
-  useEffect(() => {
-    if (formState.data) {
-        setIsDialogOpen(false);
-        setIsScoreDialogOpen(true);
-    }
-  }, [formState]);
-
-
-  const [state, action] = useFormState(scoreLeadAction, initialState);
-
-  useEffect(() => {
-    if(state.message){
-        if(state.data){
-            setFormState(state);
-            setIsDialogOpen(false);
-            setIsScoreDialogOpen(true);
-        } else if (state.message && !state.errors) {
-            toast({
-              variant: 'destructive',
-              title: 'Error',
-              description: state.message,
-            });
-        }
-    }
-  }, [state, toast])
-
+  }, [state, toast]);
 
   return (
     <>
@@ -187,7 +90,7 @@ export function AddLeadDialog() {
             action={action}
             className="space-y-4"
           >
-              <ScrollArea className="pr-6 -mr-6 h-96">
+              <ScrollArea className="pr-6 -mr-6 h-[50vh] max-h-96">
                   <div className="space-y-4 py-4">
                       <div className="grid w-full items-center gap-2">
                           <Label htmlFor="fullName">Full Name</Label>
@@ -227,11 +130,11 @@ export function AddLeadDialog() {
           </form>
         </DialogContent>
       </Dialog>
-      {formState.data && (
+      {scoreData && (
          <LeadScoreDialog
             isOpen={isScoreDialogOpen}
             setIsOpen={setIsScoreDialogOpen}
-            scoreData={formState.data as ScoreLeadOutput}
+            scoreData={scoreData}
         />
       )}
     </>
