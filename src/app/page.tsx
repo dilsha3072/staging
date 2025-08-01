@@ -1,9 +1,7 @@
-
 'use client';
 
 import { useFormState, useFormStatus } from 'react-dom';
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 import {
   Card,
   CardContent,
@@ -16,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { loginAction, signupAction } from './login/actions';
-import { Loader2, BotMessageSquare } from 'lucide-react';
+import { Loader2, BotMessageSquare, LogIn } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const initialState = {
@@ -46,35 +44,24 @@ export default function LoginPage() {
     if (state.message && !state.errors) {
       toast({
         variant: 'destructive',
-        title: 'Error',
+        title: 'Authentication Error',
         description: state.message,
       });
     }
   }, [state, toast]);
 
   return (
-    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
-      <div className="hidden bg-muted lg:flex lg:items-center lg:justify-center p-8">
-        <div className="relative w-full h-full max-w-md">
-           <Image
-              src="https://placehold.co/600x400.png"
-              alt="Placeholder"
-              layout="fill"
-              objectFit="cover"
-              className="rounded-lg"
-              data-ai-hint="abstract geometric"
-            />
-        </div>
-      </div>
-      <div className="flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <Card className="w-full max-w-sm border-none shadow-none">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4 relative overflow-hidden">
+        <div className="absolute inset-0 bg-repeat bg-center" style={{backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23e5e7eb' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")"}}></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
+        <Card className="w-full max-w-sm z-10 shadow-xl">
           <CardHeader className="text-center">
-            <div className="mb-4 inline-block">
-                <BotMessageSquare className="h-10 w-10 text-primary" />
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary">
+              <BotMessageSquare className="h-10 w-10 text-primary-foreground" />
             </div>
-            <CardTitle className="text-3xl font-bold">SalesFlow</CardTitle>
+            <CardTitle className="text-3xl font-bold">Welcome to SalesFlow</CardTitle>
             <CardDescription>
-              {isLogin ? 'Welcome back! Sign in to continue.' : 'Create an account to get started.'}
+              {isLogin ? 'Sign in to access your dashboard' : 'Create an account to get started'}
             </CardDescription>
           </CardHeader>
           <form action={isLogin ? loginFormAction : signupFormAction}>
@@ -98,16 +85,12 @@ export default function LoginPage() {
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
               <SubmitButton isLogin={isLogin} />
-              <div className="text-center text-sm">
-                {isLogin ? "Don't have an account?" : 'Already have an account?'}{' '}
-                <Button variant="link" type="button" onClick={() => setIsLogin(!isLogin)} className="p-0 h-auto">
-                  {isLogin ? 'Sign up' : 'Sign in'}
-                </Button>
-              </div>
+              <Button variant="link" type="button" onClick={() => setIsLogin(!isLogin)} className="p-0 h-auto text-sm">
+                {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+              </Button>
             </CardFooter>
           </form>
         </Card>
       </div>
-    </div>
   );
 }
