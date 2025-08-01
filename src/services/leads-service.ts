@@ -1,6 +1,6 @@
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
-import type { Lead } from '@/lib/types';
+import type { Lead, NewLead } from '@/lib/types';
 import { users } from '@/lib/data'; // For mock user relations
 
 // This is a placeholder for a more robust user fetching mechanism
@@ -36,12 +36,13 @@ export async function getLeads(): Promise<Lead[]> {
   }
 }
 
-export async function addLead(leadData: Omit<Lead, 'id'>) {
+export async function addLead(leadData: NewLead) {
     try {
         const leadsCol = collection(db, 'leads');
+        const { assigned_to, ...restOfLeadData } = leadData;
         await addDoc(leadsCol, {
-            ...leadData,
-            assigned_to_uid: leadData.assigned_to.uid, // Store UID for relation
+            ...restOfLeadData,
+            assigned_to_uid: assigned_to.uid,
             created_at: serverTimestamp(),
             updated_at: serverTimestamp(),
         });

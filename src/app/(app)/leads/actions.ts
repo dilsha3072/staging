@@ -36,7 +36,6 @@ export async function scoreLeadAction(
   try {
     const result = await scoreLead(leadData);
     
-    // This is where you would save to a database.
     await addLead({
       full_name: leadData.fullName,
       email: leadData.email,
@@ -46,12 +45,9 @@ export async function scoreLeadAction(
       notes: leadData.notes,
       score: result.score,
       stage: 'new' as const,
-      assigned_to: users[1],
-      created_at: new Date(),
-      updated_at: new Date(),
+      assigned_to: users[1], // Placeholder until we have auth
     });
     
-    // Revalidate the leads page to show the new lead
     revalidatePath('/leads');
 
     return { message: 'Lead scored and added successfully.', data: result, errors: null };

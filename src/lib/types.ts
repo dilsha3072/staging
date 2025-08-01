@@ -22,11 +22,13 @@ export type Lead = {
   score?: number;
 };
 
+export type NewLead = Omit<Lead, 'id' | 'created_at' | 'updated_at'>;
+
 export type Deal = {
   id: string;
   title: string;
   amount: number;
-  lead: Omit<Lead, 'id'>;
+  lead: Lead;
   stage: 'New' | 'Demo' | 'Proposal' | 'Won' | 'Lost';
   assigned_to: User;
   created_at: Date;
