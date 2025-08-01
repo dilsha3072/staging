@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { scoreLeadAction } from '@/app/(app)/leads/actions';
 import type { ScoreLeadOutput } from '@/lib/types';
 import { LeadScoreDialog } from './lead-score-dialog';
+import { ScrollArea } from '../ui/scroll-area';
 
 const initialState = {
   message: '',
@@ -66,56 +67,44 @@ export function AddLeadDialog() {
             Add Lead
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[480px]">
+        <DialogContent className="sm:max-w-lg max-h-[90vh]">
           <DialogHeader>
             <DialogTitle>Add & Score Lead</DialogTitle>
             <DialogDescription>
               Enter the lead's details to get an AI-powered conversion score.
             </DialogDescription>
           </DialogHeader>
-          <form action={formAction}>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="fullName" className="text-right">
-                  Full Name
-                </Label>
-                <Input id="fullName" name="fullName" className="col-span-3" required />
+          <ScrollArea className="pr-6 -mr-6">
+            <form action={formAction} className="space-y-4 py-4">
+              <div className="grid w-full items-center gap-2">
+                <Label htmlFor="fullName">Full Name</Label>
+                <Input id="fullName" name="fullName" required />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="email" className="text-right">
-                  Email
-                </Label>
-                <Input id="email" name="email" type="email" className="col-span-3" required />
+              <div className="grid w-full items-center gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" name="email" type="email" required />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="phone" className="text-right">
-                  Phone
-                </Label>
-                <Input id="phone" name="phone" className="col-span-3" required />
+              <div className="grid w-full items-center gap-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input id="phone" name="phone" required />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="company" className="text-right">
-                  Company
-                </Label>
-                <Input id="company" name="company" className="col-span-3" required />
+              <div className="grid w-full items-center gap-2">
+                <Label htmlFor="company">Company</Label>
+                <Input id="company" name="company" required />
               </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="source" className="text-right">
-                  Source
-                </Label>
-                <Input id="source" name="source" className="col-span-3" required />
+              <div className="grid w-full items-center gap-2">
+                <Label htmlFor="source">Source</Label>
+                <Input id="source" name="source" required />
               </div>
-              <div className="grid grid-cols-4 items-start gap-4">
-                <Label htmlFor="notes" className="text-right pt-2">
-                  Notes
-                </Label>
-                <Textarea id="notes" name="notes" className="col-span-3" />
+              <div className="grid w-full items-center gap-2">
+                <Label htmlFor="notes">Notes</Label>
+                <Textarea id="notes" name="notes" />
               </div>
-            </div>
-            <DialogFooter>
-              <SubmitButton />
-            </DialogFooter>
-          </form>
+              <DialogFooter>
+                <SubmitButton />
+              </DialogFooter>
+            </form>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
       {state.data && (
