@@ -1,3 +1,4 @@
+
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 import type { Lead, NewLead } from '@/lib/types';
@@ -40,10 +41,8 @@ export async function addLead(leadData: NewLead) {
     try {
         const leadsCol = collection(db, 'leads');
         
-        // Destructure to separate user object from the rest of the data
         const { assigned_to, ...restOfLeadData } = leadData;
 
-        // Prepare data for Firestore, storing only the UID for the user
         const dataToSave = {
             ...restOfLeadData,
             assigned_to_uid: assigned_to.uid,
