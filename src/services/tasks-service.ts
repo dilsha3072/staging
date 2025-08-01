@@ -4,30 +4,43 @@
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 import type { Task } from '@/lib/types';
-import { users, tasks as staticTasks } from '@/lib/data'; // For mock user relations
+import { users } from '@/lib/data';
 
 type NewTask = Omit<Task, 'id' | 'created_at'>;
 
+// This is a placeholder for a more robust user fetching mechanism
+const findUserByUid = (uid: string) => users.find(u => u.uid === uid);
+
 export async function getTasks(): Promise<Task[]> {
-    // For now, we return static tasks, sorted by creation date descending.
-    // This will be replaced with a Firestore call in the future.
-    return [...staticTasks].sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
+    try {
+        const tasksCol = collection(db, 'tasks');
+        const taskSnapshot = await getDocs(tasksCol);
+        const taskList = taskSnapshot.docs.map(doc => {
+            const data = doc.data();
+            const assignedToData = findUserByUid(data.assigned_to_uid) || users[0];
+            
+            return {
+                id: doc.id,
+                title: data.title,
+                status: data.status,
+                due_date: data.due_date.toDate(),
+                assigned_to: assignedToData,
+                related_to: {
+                    type: data.related_to_type,
+                    id: data.related_to_id,
+                    title: data.related_to_title,
+                },
+                created_at: data.created_at.toDate(),
+            } as Task;
+        });
+        return taskList.sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
+    } catch (error) {
+        console.error("Error fetching tasks:", error);
+        return [];
+    }
 }
 
-export async function addTask(taskData: NewTask): Promise<void> {
-    // This is a temporary solution to demonstrate functionality without a full DB implementation.
-    // In a real scenario, this would write to Firestore and the getTasks would read from it.
-    
-    const newTask: Task = {
-        id: `T${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`, // Temporary ID
-        ...taskData,
-        created_at: new Date(),
-    };
-
-    staticTasks.push(newTask);
-    
-    // The code below is what would be used for a full Firestore implementation.
-    /*
+export async function addTask(taskData: NewTask): Promise<any> {
     try {
         const tasksCol = collection(db, 'tasks');
         
@@ -50,5 +63,4 @@ export async function addTask(taskData: NewTask): Promise<void> {
         console.error("Error adding task:", error);
         throw new Error("Could not add task to Firestore.");
     }
-    */
 }
