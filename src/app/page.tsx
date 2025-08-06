@@ -59,7 +59,7 @@ export default function LoginPage() {
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary">
               <BotMessageSquare className="h-10 w-10 text-primary-foreground" />
             </div>
-            <CardTitle className="text-3xl font-bold">Welcome to SalesFlow</CardTitle>
+            <CardTitle className="text-3xl font-bold">HIII</CardTitle>
             <CardDescription>
               {isLogin ? 'Sign in to access your dashboard' : 'Create an account to get started'}
             </CardDescription>
