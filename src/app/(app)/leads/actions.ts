@@ -30,7 +30,7 @@ export async function addLeadAction(prevState: any, formData: FormData) {
     // Assign to the first user by default to ensure a valid assignment
     const assigned_to = users[0];
 
-    await addDoc(collection(db, 'leads'), {
+    const leadData = {
       ...validatedFields.data,
       assigned_to_uid: assigned_to.uid,
       source: 'manual',
@@ -38,7 +38,11 @@ export async function addLeadAction(prevState: any, formData: FormData) {
       created_at: serverTimestamp(),
       updated_at: serverTimestamp(),
       notes: '',
-    });
+    };
+    
+    console.log('Attempting to add lead with data:', leadData);
+
+    await addDoc(collection(db, 'leads'), leadData);
 
     revalidatePath('/leads');
     return { message: 'Lead added successfully.', errors: null };
