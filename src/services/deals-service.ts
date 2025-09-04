@@ -29,6 +29,7 @@ export async function getDeals(): Promise<Deal[]> {
     return dealList;
   } catch (error) {
     console.error("Error fetching deals:", error);
+    // Return an empty array to prevent the page from crashing.
     return [];
   }
 }

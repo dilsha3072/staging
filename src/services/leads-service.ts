@@ -33,6 +33,7 @@ export async function getLeads(): Promise<Lead[]> {
         return leadList;
     } catch (error) {
         console.error("Server Error fetching leads:", error);
+        // Return an empty array to prevent the page from crashing.
         return [];
     }
 }
