@@ -27,8 +27,8 @@ export async function addLeadAction(prevState: any, formData: FormData) {
   }
 
   try {
-    const salesReps = users.filter(u => u.role === 'sales');
-    const assigned_to = salesReps.length > 0 ? salesReps[0] : users[0];
+    // Assign to the first user by default to ensure a valid assignment
+    const assigned_to = users[0];
 
     await addDoc(collection(db, 'leads'), {
       ...validatedFields.data,
