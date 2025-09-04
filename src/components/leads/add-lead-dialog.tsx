@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useFormStatus } from 'react-dom';
 import { PlusCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,7 +40,7 @@ function SubmitButton() {
 
 export function AddLeadDialog({ salesReps }: AddLeadDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [state, formAction] = useFormState(addLeadAction, initialState);
+  const [state, formAction] = useActionState(addLeadAction, initialState);
   const { toast } = useToast();
 
   useEffect(() => {

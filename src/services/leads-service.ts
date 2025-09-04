@@ -24,15 +24,15 @@ export async function getLeads(): Promise<Lead[]> {
                 source: data.source,
                 stage: data.stage,
                 assigned_to: assignedToData,
-                created_at: data.created_at.toDate(),
-                updated_at: data.updated_at.toDate(),
+                created_at: data.created_at?.toDate(),
+                updated_at: data.updated_at?.toDate(),
                 notes: data.notes || '',
             } as Lead;
         });
 
         return leadList;
     } catch (error) {
-        console.error("Error fetching leads:", error);
+        console.error("Server Error fetching leads:", error);
         return [];
     }
 }
