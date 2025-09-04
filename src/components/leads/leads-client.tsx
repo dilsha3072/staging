@@ -5,6 +5,8 @@ import type { Lead, User } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import { LeadsTable } from '@/components/leads/leads-table';
 import { AddLeadDialog } from '@/components/leads/add-lead-dialog';
+import { collection, deleteDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 interface LeadsClientProps {
   initialLeads: Lead[];
@@ -15,25 +17,19 @@ export function LeadsClient({ initialLeads, salesReps }: LeadsClientProps) {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const handleAddLead = (newLeadData: Omit<Lead, 'id' | 'created_at' | 'updated_at' | 'stage'>) => {
-    const newLead: Lead = {
-      ...newLeadData,
-      id: `L${Date.now()}`,
-      created_at: new Date(),
-      updated_at: new Date(),
-      stage: 'new',
-    };
-    setLeads(prevLeads => [newLead, ...prevLeads]);
-  };
-
-  const handleRemoveLead = (leadId: string) => {
-    setLeads(prevLeads => prevLeads.filter(lead => lead.id !== leadId));
+  const handleRemoveLead = async (leadId: string) => {
+    try {
+        await deleteDoc(doc(db, "leads", leadId));
+        setLeads(prevLeads => prevLeads.filter(lead => lead.id !== leadId));
+    } catch (error) {
+        console.error("Error removing lead: ", error);
+    }
   };
   
   const filteredLeads = leads.filter(lead =>
-    lead.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    lead.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    lead.company.toLowerCase().includes(searchTerm.toLowerCase())
+    (lead.full_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+    (lead.email?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+    (lead.company?.toLowerCase() || '').includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -45,7 +41,7 @@ export function LeadsClient({ initialLeads, salesReps }: LeadsClientProps) {
             A list of all potential customers.
           </p>
         </div>
-        <AddLeadDialog salesReps={salesReps} onAddLead={handleAddLead} />
+        <AddLeadDialog salesReps={salesReps} />
       </div>
       <div className="flex items-center">
         <Input

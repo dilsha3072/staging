@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { PlusCircle } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
+import { PlusCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,55 +16,48 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import type { Lead, User } from '@/lib/types';
-
-type NewLeadData = Pick<Lead, 'full_name' | 'email' | 'company' | 'phone' | 'source' | 'assigned_to'> & { assigned_to_uid: string };
+import type { User } from '@/lib/types';
+import { addLeadAction } from '@/app/(app)/leads/actions';
 
 interface AddLeadDialogProps {
-    salesReps: User[];
-    onAddLead: (lead: Omit<Lead, 'id' | 'created_at' | 'updated_at' | 'stage'>) => void;
+  salesReps: User[];
 }
 
-export function AddLeadDialog({ salesReps, onAddLead }: AddLeadDialogProps) {
+const initialState = {
+  message: '',
+  errors: null,
+};
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+      Add Lead
+    </Button>
+  );
+}
+
+export function AddLeadDialog({ salesReps }: AddLeadDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [company, setCompany] = useState('');
+  const [state, formAction] = useFormState(addLeadAction, initialState);
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!fullName || !email) {
+  useEffect(() => {
+    if (state.message && !state.errors) {
+      toast({
+        title: 'Lead Added',
+        description: state.message,
+      });
+      setIsOpen(false);
+    } else if (state.message && state.errors) {
       toast({
         variant: 'destructive',
-        title: 'Missing Fields',
-        description: 'Please enter a name and email.',
+        title: 'Error',
+        description: state.message,
       });
-      return;
     }
-
-    const newLead = {
-        full_name: fullName,
-        email,
-        company,
-        phone: '', 
-        source: 'manual',
-        assigned_to: salesReps[0],
-        notes: '',
-    };
-
-    onAddLead(newLead);
-    
-    setIsOpen(false);
-    setFullName('');
-    setEmail('');
-    setCompany('');
-
-    toast({
-        title: 'Lead Added',
-        description: `${fullName} has been added to the leads list.`,
-    });
-  };
+  }, [state, toast]);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -80,21 +74,23 @@ export function AddLeadDialog({ salesReps, onAddLead }: AddLeadDialogProps) {
             Enter the details for the new lead below.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+        <form action={formAction} className="space-y-4 py-4">
           <div className="grid gap-2">
             <Label htmlFor="fullName">Full Name</Label>
-            <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+            <Input id="fullName" name="fullName" required />
+            {state?.errors?.full_name && <p className="text-xs font-medium text-destructive">{state.errors.full_name}</p>}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input id="email" type="email" name="email" required />
+            {state?.errors?.email && <p className="text-xs font-medium text-destructive">{state.errors.email}</p>}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="company">Company</Label>
-            <Input id="company" value={company} onChange={(e) => setCompany(e.target.value)} />
+            <Input id="company" name="company" />
           </div>
           <DialogFooter>
-            <Button type="submit">Add Lead</Button>
+            <SubmitButton />
           </DialogFooter>
         </form>
       </DialogContent>

@@ -1,9 +1,38 @@
+import { db } from '@/lib/firebase';
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import type { Lead } from '@/lib/types';
-import { leads as staticLeads } from '@/lib/data';
+import { users } from '@/lib/data';
+
+const findUserByUid = (uid: string) => users.find(u => u.uid === uid);
 
 export async function getLeads(): Promise<Lead[]> {
-    // In a real implementation, this would fetch from a database.
-    // For now, it returns a sorted copy of the static data.
-    const sortedLeads = [...staticLeads].sort((a, b) => b.created_at.getTime() - a.created_at.getTime());
-    return Promise.resolve(sortedLeads);
+    try {
+        const leadsCol = collection(db, 'leads');
+        const q = query(leadsCol, orderBy('created_at', 'desc'));
+        const leadSnapshot = await getDocs(q);
+        
+        const leadList = leadSnapshot.docs.map(doc => {
+            const data = doc.data();
+            const assignedToData = findUserByUid(data.assigned_to_uid) || users[0];
+
+            return {
+                id: doc.id,
+                full_name: data.full_name,
+                email: data.email,
+                company: data.company || '',
+                phone: data.phone || '',
+                source: data.source,
+                stage: data.stage,
+                assigned_to: assignedToData,
+                created_at: data.created_at.toDate(),
+                updated_at: data.updated_at.toDate(),
+                notes: data.notes || '',
+            } as Lead;
+        });
+
+        return leadList;
+    } catch (error) {
+        console.error("Error fetching leads:", error);
+        return [];
+    }
 }
