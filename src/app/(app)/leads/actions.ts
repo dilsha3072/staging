@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { revalidatePath } from 'next/cache';
-import type { User } from '@/lib/types';
 import { users } from '@/lib/data';
 
 const leadSchema = z.object({

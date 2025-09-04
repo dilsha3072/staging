@@ -7,6 +7,7 @@ import { LeadsTable } from '@/components/leads/leads-table';
 import { AddLeadDialog } from '@/components/leads/add-lead-dialog';
 import { collection, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
 
 interface LeadsClientProps {
   initialLeads: Lead[];
@@ -14,19 +15,19 @@ interface LeadsClientProps {
 }
 
 export function LeadsClient({ initialLeads, salesReps }: LeadsClientProps) {
-  const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [searchTerm, setSearchTerm] = useState('');
+  const router = useRouter();
 
   const handleRemoveLead = async (leadId: string) => {
     try {
         await deleteDoc(doc(db, "leads", leadId));
-        setLeads(prevLeads => prevLeads.filter(lead => lead.id !== leadId));
+        router.refresh();
     } catch (error) {
         console.error("Error removing lead: ", error);
     }
   };
   
-  const filteredLeads = leads.filter(lead =>
+  const filteredLeads = initialLeads.filter(lead =>
     (lead.full_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
     (lead.email?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
     (lead.company?.toLowerCase() || '').includes(searchTerm.toLowerCase())
